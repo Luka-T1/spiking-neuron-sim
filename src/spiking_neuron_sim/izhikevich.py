@@ -72,13 +72,19 @@ def izhikevich_step(
     c: np.ndarray | float,
     d: np.ndarray | float,
     dt: float,
+    substeps: int = 1,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Advance the model by one Euler step and apply the spike reset.
+
+    ``v`` is integrated in ``substeps`` smaller steps (the original paper uses two 0.5 ms
+    sub-steps per 1 ms) while ``u`` takes one full step.
 
     Returns the new ``(v, u)`` and a boolean array of neurons that fired in this step. ``v`` holds
     the post-reset value; the pre-reset value is not returned.
     """
-    v = v + dt * (0.04 * v * v + 5.0 * v + 140.0 - u + current)
+    h = dt / substeps
+    for _ in range(substeps):
+        v = v + h * (0.04 * v * v + 5.0 * v + 140.0 - u + current)
     u = u + dt * a * (b * v - u)
     fired = v >= V_SPIKE
     v = np.where(fired, c, v)
