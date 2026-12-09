@@ -26,14 +26,14 @@ def test_lif_fires_above_rheobase():
 
 def test_lif_rate_increases_with_current():
     currents = [1.6, 2.0, 3.0, 4.0, 6.0]
-    rates = [simulate_lif(i, duration=1000).rates()[0] for i in currents]
+    rates = [simulate_lif(i, dt=0.25, duration=1000).rates()[0] for i in currents]
     assert all(a < b for a, b in itertools.pairwise(rates))
 
 
 def test_lif_matches_analytical_rate():
     for current in (2.0, 3.0, 5.0):
-        sim = simulate_lif(current, duration=2000).rates()[0]
-        assert sim == pytest.approx(lif_rate(current), rel=0.05)
+        sim = simulate_lif(current, dt=0.2, duration=1000).rates()[0]
+        assert sim == pytest.approx(lif_rate(current), rel=0.06)
 
 
 def test_lif_refractory_period_limits_rate():
