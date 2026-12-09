@@ -16,19 +16,17 @@ from .stdp import STDPRule
 Result = SimResult | NetworkResult | PatternResult
 
 
-def save_neuron(
-    path: str | Path, res: SimResult, current: np.ndarray, label: str, neuron: int = 0
-) -> None:
+def save_neuron(path: str | Path, res: SimResult, current: np.ndarray, labels: list[str]) -> None:
+    """Save a (possibly multi-neuron) run; column ``i`` of ``res`` is called ``labels[i]``."""
     np.savez_compressed(
         path,
         kind="neuron",
-        label=label,
+        labels=np.array(labels),
         t=res.t,
         v=res.v,
         spikes=res.spikes,
         dt=res.dt,
         current=np.asarray(current, dtype=float),
-        neuron=neuron,
     )
 
 
@@ -71,9 +69,8 @@ def load(path: str | Path) -> tuple[str, Result, dict]:
         if kind == "neuron":
             res = SimResult(t=z["t"], v=z["v"], spikes=z["spikes"], dt=float(z["dt"]))
             extras = {
-                "label": str(z["label"]),
+                "labels": [str(x) for x in z["labels"]],
                 "current": z["current"],
-                "neuron": int(z["neuron"]),
             }
             return kind, res, extras
         if kind == "network":

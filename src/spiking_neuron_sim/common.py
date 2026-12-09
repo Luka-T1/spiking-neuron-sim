@@ -33,6 +33,11 @@ class SimResult:
         """Simulated time in ms."""
         return self.spikes.shape[0] * self.dt
 
+    def column(self, neuron: int) -> SimResult:
+        """The same simulation restricted to a single neuron."""
+        sl = slice(neuron, neuron + 1)
+        return SimResult(t=self.t, v=self.v[:, sl], spikes=self.spikes[:, sl], dt=self.dt)
+
     def spike_counts(self) -> np.ndarray:
         return self.spikes.sum(axis=0)
 
